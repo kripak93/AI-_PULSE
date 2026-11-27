@@ -36,14 +36,14 @@ def sections(md: str) -> dict[str, str]:
     return out
 
 
-def digest_view(digests: dict[str, str]) -> None:
+def digest_view(digests: dict[str, str], label: str = "Date") -> None:
     if not digests:
-        st.info("No digests yet. The first one will appear here after the next run.")
+        st.info("Nothing here yet.")
         return
-    day = st.sidebar.selectbox("Date", list(digests.keys()))
+    day = st.sidebar.selectbox(label, list(digests.keys()))
     parts = sections(digests[day])
-    choice = st.radio("Section", list(parts.keys()), horizontal=True)
-    st.markdown(parts[choice] if choice != "Overview" else digests[day].split("## ")[0])
+    choice = st.radio("Section", list(parts.keys()), horizontal=True, key=f"sec_{label}")
+    st.markdown(parts[choice] if choice != "Overview" else digests[day].split("\n## ")[0])
 
 
 def search_view(digests: dict[str, str]) -> None:
@@ -72,13 +72,15 @@ def notes_view(notes: dict[str, str]) -> None:
 
 def main() -> None:
     st.sidebar.title("🧬 AI Pulse")
-    page = st.sidebar.radio("Go to", ["Daily digest", "Search", "Discussion notes"])
-    digests, notes = load("digests"), load("notes")
+    page = st.sidebar.radio("Go to", ["Daily digest", "Monthly archive", "Search", "Discussion notes"])
+    digests, notes, archive = load("digests"), load("notes"), load("archive")
     st.title("🧬 AI Pulse")
     if page == "Daily digest":
         digest_view(digests)
+    elif page == "Monthly archive":
+        digest_view(archive, label="Month")
     elif page == "Search":
-        search_view(digests)
+        search_view({**digests, **archive})
     else:
         notes_view(notes)
 
